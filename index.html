@@ -1,0 +1,30 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KargoCek — Periksa tagihan, pahami setiap selisih</title><meta name="description" content="Cocokkan quotation dan invoice, telusuri selisih, lalu review bukti. Prototype dengan data simulasi.">
+<link rel="icon" href="favicon.svg"><link rel="stylesheet" href="styles.css"></head><body>
+<header class="top"><div class="wrap bar"><a class="logo" href="/"><img src="favicon.svg" width="28" height="28" alt="">KargoCek</a>
+<nav aria-label="Utama"><a href="#produk">Produk</a><a href="#cara-kerja">Cara Kerja</a><a href="#faq">FAQ</a><a class="btn sm" href="/demo">Coba Demo</a></nav></div></header>
+<main><div class="wrap">
+<section class="hero" id="produk"><div><div class="eyebrow">Freight Billing Validation</div>
+<h1>Periksa setiap biaya sebelum tagihan diselesaikan.</h1>
+<p class="lead">Cocokkan quotation dan invoice, telusuri selisih, lalu review bukti. Untuk staf logistik dan billing di pelayaran dan peti kemas.</p>
+<div class="actions"><a class="btn" href="/demo">Coba Demo</a><a class="btn ghost" href="#cara-kerja">Lihat Cara Kerja</a></div></div>
+<div><div class="docs" aria-label="Contoh perbandingan"><div class="doc"><h3>Quotation · <span id="q-total"></span></h3><div id="q-lines"></div></div><div class="doc"><h3>Invoice · <span id="i-total"></span></h3><div id="i-lines"></div></div></div>
+<p class="note" style="margin-top:10px"><span class="badge new" id="pv-status"></span> <span class="mono" id="pv-delta"></span> · contoh data simulasi dari mesin yang sama dengan demo.</p></div></section>
+<section class="blk"><h2>Masalah yang dibantu</h2><p class="lead">Hipotesis: biaya tambahan muncul di invoice tanpa dasar di quotation, dan pencocokannya dilakukan manual di spreadsheet. Selisih tidak otomatis berarti kesalahan, jadi setiap temuan perlu bukti dan keputusan.</p></section>
+<section class="blk" id="cara-kerja"><h2>Cara Kerja</h2><ol class="steps" style="padding:0">
+<li><h3>Impor dua dokumen</h3><p>CSV quotation dan invoice, dengan pemetaan kode dan unit yang Anda konfirmasi sendiri.</p></li>
+<li><h3>Validasi deterministik</h3><p>Setiap baris dipasangkan dan diberi status. Selisih bertanda (invoice − quotation). AI hanya membantu menjelaskan.</p></li>
+<li><h3>Review dan ekspor</h3><p>Terima, tolak, atau minta klarifikasi dengan bukti. Ekspor laporan CSV dan salin draft email.</p></li></ol></section>
+<section class="blk"><h2>Hasil yang didapat</h2><p class="lead">Billing Validation Report: selisih kotor tetap terlihat walau sudah diterima, selisih belum terjelaskan dihitung terpisah. Prototype tidak mengirim email, tidak membayar, dan tidak terhubung ke sistem carrier.</p></section>
+<section class="blk" id="faq"><h2>FAQ</h2>
+<details><summary>Untuk siapa?</summary><p>Staf logistik/billing, baik penerbit maupun pembayar tagihan.</p></details>
+<details><summary>Data apa yang dibutuhkan?</summary><p>Dua CSV dengan kolom shipment_id, document_id, line_id, service_code, quantity, unit, unit_rate, currency, tax_basis.</p></details>
+<details><summary>Apakah AI wajib?</summary><p>Tidak. Tidak ada panggilan AI eksternal; penjelasan berbasis aturan.</p></details>
+<details><summary>Apakah datanya nyata?</summary><p>Tidak. Data sintetis dan hanya tersimpan di browser Anda. OCR dan demurrage di luar cakupan.</p></details></section>
+<section class="blk"><h2>Periksa tagihan, pahami setiap selisih.</h2><a class="btn" href="/demo">Coba Demo</a></section>
+</div></main>
+<footer><div class="wrap">Prototype CASC · data simulasi · bukan sistem produksi · <a href="#produk">Kembali ke atas</a></div></footer>
+<script type="module">import{parseCsv}from'./src/csv.mjs';import{parseMapping,normalize,compare,summarize}from'./src/engine.mjs';import{QUOTE_CSV,INVOICE_CSV,MAPPING}from'./src/seed.mjs';import{idr}from'./src/report.mjs';
+const m=parseMapping(MAPPING),q=normalize(parseCsv(QUOTE_CSV).rows,'quotation',m).lines,i=normalize(parseCsv(INVOICE_CSV).rows,'invoice',m).lines;const f=compare(q,i),s=summarize(f,{}).groups[0],flag=f.find(x=>x.flag);
+const $=x=>document.getElementById(x);const draw=(id,ls,fc)=>{for(const l of ls){const d=document.createElement('div');d.className='ln'+(l.code===fc?' flag':'');const a=document.createElement('span'),b=document.createElement('span');a.textContent=l.code;b.textContent=idr(l.charge);d.append(a,b);$(id).append(d)}};
+draw('q-lines',q,flag.code);draw('i-lines',i,flag.code);$('q-total').textContent=idr(s.quoted);$('i-total').textContent=idr(s.invoiced);$('pv-status').textContent=flag.flag;$('pv-delta').textContent=flag.code+' '+idr(flag.delta);</script></body></html>

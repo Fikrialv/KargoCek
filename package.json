@@ -1,0 +1,2 @@
+{ "name": "casc-kargocek", "version": "0.1.0", "private": true, "type": "module",
+  "scripts": { "test": "node --test test/*.test.mjs", "dev": "python3 -m http.server 5174" }, "license": "UNLICENSED" }
